@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
-"""Stopwatch — start, lap, stop with timing."""
+"""stopwatch - CLI stopwatch with lap support."""
 import sys, time
-def fmt(t):
-    m, s = divmod(t, 60); h, m = divmod(int(m), 60)
-    return f"{h}:{m:02d}:{s:06.3f}" if h else f"{m}:{s:06.3f}"
-def cli():
-    print("  Stopwatch — press Enter for lap, Ctrl+C to stop")
-    start = time.time(); laps = []; lap_start = start
+def run():
+    print("Stopwatch - Press Enter for lap, Ctrl+C to stop")
+    start=time.time(); laps=[]; lap_start=start
     try:
         while True:
-            input(); now = time.time()
-            lap_time = now - lap_start; total = now - start
-            laps.append(lap_time); lap_start = now
-            print(f"  Lap {len(laps):>2}: {fmt(lap_time)}  (total: {fmt(total)})")
-    except (KeyboardInterrupt, EOFError):
-        total = time.time() - start
-        print(f"\n  Total: {fmt(total)}  Laps: {len(laps)}")
-        if laps: print(f"  Avg lap: {fmt(sum(laps)/len(laps))}  Best: {fmt(min(laps))}  Worst: {fmt(max(laps))}")
-if __name__ == "__main__": cli()
+            input()
+            now=time.time(); elapsed=now-start; lap_time=now-lap_start
+            laps.append(lap_time); lap_start=now
+            print(f"  Lap {len(laps):3d}: {lap_time:.3f}s  (Total: {elapsed:.3f}s)")
+    except KeyboardInterrupt:
+        total=time.time()-start
+        print(f"\n{'='*40}")
+        print(f"Total time: {total:.3f}s")
+        if laps:
+            print(f"Laps: {len(laps)}")
+            print(f"Fastest: {min(laps):.3f}s")
+            print(f"Slowest: {max(laps):.3f}s")
+            print(f"Average: {sum(laps)/len(laps):.3f}s")
+if __name__=="__main__":
+    if "--demo" in sys.argv:
+        start=time.time()
+        for i in range(5):
+            time.sleep(0.1*(i+1)); elapsed=time.time()-start
+            print(f"  Lap {i+1}: {0.1*(i+1):.1f}s (Total: {elapsed:.3f}s)")
+        print(f"Total: {time.time()-start:.3f}s")
+    else: run()
