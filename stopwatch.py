@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
-"""Stopwatch and timer — terminal countdown and lap timer."""
+"""Stopwatch — start, lap, stop with timing."""
 import sys, time
-def stopwatch():
-    print("Stopwatch started. Press Ctrl+C for lap, Ctrl+C twice to stop.")
-    start = time.time(); laps = []; last = start
+def fmt(t):
+    m, s = divmod(t, 60); h, m = divmod(int(m), 60)
+    return f"{h}:{m:02d}:{s:06.3f}" if h else f"{m}:{s:06.3f}"
+def cli():
+    print("  Stopwatch — press Enter for lap, Ctrl+C to stop")
+    start = time.time(); laps = []; lap_start = start
     try:
         while True:
-            elapsed = time.time() - start
-            print(f"\r  {elapsed:.2f}s", end="", flush=True)
-            time.sleep(0.05)
-    except KeyboardInterrupt:
+            input(); now = time.time()
+            lap_time = now - lap_start; total = now - start
+            laps.append(lap_time); lap_start = now
+            print(f"  Lap {len(laps):>2}: {fmt(lap_time)}  (total: {fmt(total)})")
+    except (KeyboardInterrupt, EOFError):
         total = time.time() - start
-        print(f"\n  Total: {total:.2f}s")
-def countdown(seconds):
-    for i in range(seconds, 0, -1):
-        m, s = divmod(i, 60)
-        print(f"\r  {m:02d}:{s:02d}", end="", flush=True)
-        time.sleep(1)
-    print("\r  00:00 — Time's up!")
-if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        countdown(int(sys.argv[1]))
-    else:
-        stopwatch()
+        print(f"\n  Total: {fmt(total)}  Laps: {len(laps)}")
+        if laps: print(f"  Avg lap: {fmt(sum(laps)/len(laps))}  Best: {fmt(min(laps))}  Worst: {fmt(max(laps))}")
+if __name__ == "__main__": cli()
