@@ -1,29 +1,19 @@
 #!/usr/bin/env python3
-"""stopwatch - CLI stopwatch with lap support."""
-import sys, time
-def run():
-    print("Stopwatch - Press Enter for lap, Ctrl+C to stop")
-    start=time.time(); laps=[]; lap_start=start
-    try:
-        while True:
-            input()
-            now=time.time(); elapsed=now-start; lap_time=now-lap_start
-            laps.append(lap_time); lap_start=now
-            print(f"  Lap {len(laps):3d}: {lap_time:.3f}s  (Total: {elapsed:.3f}s)")
-    except KeyboardInterrupt:
-        total=time.time()-start
-        print(f"\n{'='*40}")
-        print(f"Total time: {total:.3f}s")
-        if laps:
-            print(f"Laps: {len(laps)}")
-            print(f"Fastest: {min(laps):.3f}s")
-            print(f"Slowest: {max(laps):.3f}s")
-            print(f"Average: {sum(laps)/len(laps):.3f}s")
-if __name__=="__main__":
-    if "--demo" in sys.argv:
-        start=time.time()
-        for i in range(5):
-            time.sleep(0.1*(i+1)); elapsed=time.time()-start
-            print(f"  Lap {i+1}: {0.1*(i+1):.1f}s (Total: {elapsed:.3f}s)")
-        print(f"Total: {time.time()-start:.3f}s")
-    else: run()
+"""stopwatch - Stopwatch with laps."""
+import sys,argparse,json,time
+def main():
+    p=argparse.ArgumentParser(description="Stopwatch")
+    p.add_argument("--laps",type=int,default=0,help="Auto-lap every N seconds")
+    p.add_argument("--duration",type=int,default=10,help="Run for N seconds")
+    p.add_argument("--json",action="store_true")
+    args=p.parse_args()
+    start=time.time();laps=[];last_lap=start
+    while time.time()-start<args.duration:
+        elapsed=time.time()-start
+        if args.laps and elapsed-last_lap+start>=args.laps:
+            laps.append(round(elapsed,3));last_lap=time.time()
+        time.sleep(0.01)
+    total=round(time.time()-start,3)
+    if args.json:print(json.dumps({"total_seconds":total,"laps":laps,"lap_count":len(laps)}))
+    else:print(f"Total: {total}s, Laps: {len(laps)}")
+if __name__=="__main__":main()

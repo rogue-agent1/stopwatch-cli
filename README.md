@@ -1,11 +1,14 @@
 # stopwatch
 
-CLI stopwatch with lap times.
-
-Zero dependencies. Python 3.8+.
+Terminal stopwatch with laps
 
 ## Usage
 
 ```bash
 python3 stopwatch.py --help
 ```
+
+## Features
+
+- Zero dependencies (Python 3.8+)
+- Single file implementation
