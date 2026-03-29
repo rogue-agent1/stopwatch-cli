@@ -1,14 +1,9 @@
-# stopwatch
+# stopwatch-cli
 
-Terminal stopwatch with laps
+Terminal stopwatch with lap support. Zero-dependency, single-file Python CLI.
 
 ## Usage
 
 ```bash
 python3 stopwatch.py --help
 ```
-
-## Features
-
-- Zero dependencies (Python 3.8+)
-- Single file implementation
